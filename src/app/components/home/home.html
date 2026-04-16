@@ -3,7 +3,12 @@
     <input type="text" placeholder="Filter by city" />
     <button class="primary" type="button">Search</button>
   </form>
-
+  <section>
+    <label>
+      Edit Mode
+      <input type="checkbox" (change)="handleCheckbox($event)" />
+    </label>
+  </section>
   <section class="results">
     @for (housingLocation of locationService.getAllLocations(); track housingLocation.id) {
       <app-housing-location

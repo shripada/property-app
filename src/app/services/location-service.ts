@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken } from '@angular/core';
+import { inject, Injectable, InjectionToken } from '@angular/core';
 import { HousingLocationInfo } from '../models/housing-location-info';
 
 export const BASE_URL = new InjectionToken<string>('base url', {
@@ -6,7 +6,9 @@ export const BASE_URL = new InjectionToken<string>('base url', {
   factory: () => 'https://angular.dev/assets/images/tutorials/common',
 });
 
-@Injectable()
+@Injectable({
+  providedIn: 'root',
+})
 export class LocationService {
   static numberOfInstances = 0;
 
@@ -15,7 +17,7 @@ export class LocationService {
     console.log('Number of instances of LocationService: ', LocationService.numberOfInstances);
   }
 
-  private readonly baseUrl = 'https://angular.dev/assets/images/tutorials/common';
+  private readonly baseUrl = inject(BASE_URL);
 
   //housingLocationList: HousingLocationInfo[] = [];
   private readonly housingLocationList: HousingLocationInfo[] = [
@@ -123,5 +125,9 @@ export class LocationService {
 
   getAllLocations() {
     return this.housingLocationList;
+  }
+
+  getLocationForId(id: number): HousingLocationInfo | undefined {
+    return this.housingLocationList.find((location) => location.id === id);
   }
 }

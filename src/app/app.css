@@ -1,0 +1,5 @@
+header.brand-name {
+  border-bottom: 2px solid var(--shadow-color);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
