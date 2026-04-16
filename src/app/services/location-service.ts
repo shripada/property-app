@@ -6,9 +6,7 @@ export const BASE_URL = new InjectionToken<string>('base url', {
   factory: () => 'https://angular.dev/assets/images/tutorials/common',
 });
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class LocationService {
   static numberOfInstances = 0;
 

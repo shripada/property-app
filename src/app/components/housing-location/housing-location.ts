@@ -3,11 +3,19 @@ import { HousingLocationInfo } from '../../models/housing-location-info';
 import { BASE_URL, LocationService } from '../../services/location-service';
 
 @Component({
+  selector: 'app-housing-child',
+  template: `<p>{{ baseURL }}</p>`,
+})
+export class HousingChild {
+  baseURL = inject(BASE_URL);
+}
+
+@Component({
   selector: 'app-housing-location',
-  imports: [],
+  imports: [HousingChild],
   templateUrl: './housing-location.html',
   styleUrl: './housing-location.css',
-  providers: [{ provide: BASE_URL, useValue: 'blah blah' }],
+  //providers: [{ provide: BASE_URL, useValue: 'Blah blah' }],
 })
 export class HousingLocation {
   location = input.required<HousingLocationInfo>();
