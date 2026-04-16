@@ -8,6 +8,7 @@
       Edit Mode
       <input type="checkbox" (change)="handleCheckbox($event)" />
     </label>
+    <p>{{ modeString() }}</p>
   </section>
   <section class="results">
     @for (housingLocation of locationService.getAllLocations(); track housingLocation.id) {

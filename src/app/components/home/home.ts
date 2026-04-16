@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { HousingLocation } from '../housing-location/housing-location';
@@ -18,6 +18,10 @@ export class Home {
   router = inject(Router);
 
   mode = signal<'normal' | 'edit'>('normal');
+
+  modeString = computed(() =>
+    this.mode() === 'edit' ? 'Select items' : 'Click on a card to see details',
+  );
 
   handleLocationClick(housingLocationInfo: HousingLocationInfo) {
     console.log(`Home:${housingLocationInfo.name} is clicked`);
