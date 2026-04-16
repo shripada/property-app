@@ -5,7 +5,7 @@
   </form>
 
   <section class="results">
-    @for (housingLocation of housingLocationList; track housingLocation.id) {
+    @for (housingLocation of locationService.getAllLocations(); track housingLocation.id) {
       <app-housing-location
         [location]="housingLocation"
         (onLocationClick)="handleLocationClick($event)"
