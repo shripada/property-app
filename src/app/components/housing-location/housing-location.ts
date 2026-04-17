@@ -1,5 +1,8 @@
 import { Component, inject, input, output } from '@angular/core';
-import { HousingLocationInfo } from '../../models/housing-location-info';
+import {
+  HousingLocationInfo,
+  HousingLocationInfoViewModel,
+} from '../../models/housing-location-info';
 
 @Component({
   selector: 'app-housing-location',
@@ -7,8 +10,8 @@ import { HousingLocationInfo } from '../../models/housing-location-info';
   styleUrl: './housing-location.css',
 })
 export class HousingLocation {
-  location = input.required<HousingLocationInfo>();
-  onLocationClick = output<HousingLocationInfo>();
+  location = input.required<HousingLocationInfoViewModel>();
+  onLocationClick = output<HousingLocationInfoViewModel>();
 
   handleClick() {
     console.log(`${this.location().name} is clicked`);

@@ -1,5 +1,5 @@
 <button class="container" (click)="handleClick()">
-  <section class="listing">
+  <section class="listing" [class.selected]="location().selected">
     <img
       class="listing-photo"
       [src]="location().photo"

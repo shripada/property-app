@@ -4,7 +4,12 @@ import { Router } from '@angular/router';
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousingLocationInfo } from '../../models/housing-location-info';
 import { LocationService } from '../../services/location-service';
-import { MockLocationService } from '../../services/mock-location-service';
+import { HousingLocationInfoViewModel } from '../../models/housing-location-info';
+
+type SelectedState = {
+  id: number;
+  selected: boolean;
+};
 
 @Component({
   selector: 'app-home',
@@ -19,6 +24,8 @@ export class Home {
 
   mode = signal<'normal' | 'edit'>('normal');
 
+  selectedIds = signal<SelectedState[]>([]);
+
   modeString = computed(() =>
     this.mode() === 'edit' ? 'Select items' : 'Click on a card to see details',
   );
@@ -29,8 +36,30 @@ export class Home {
     // If we are in normal mode, we want to
     // navigate the user to the clicked card's or property's
     // details screen. (Dynamic navigation)
-    this.router.navigate(['details', housingLocationInfo.id]);
+    if (this.mode() === 'normal') {
+      this.router.navigate(['details', housingLocationInfo.id]);
+      this.selectedIds.set([]);
+    } else {
+      this.selectedIds.update((prevState) => {
+        const state = prevState.find((s) => s.id === housingLocationInfo.id);
+        if (state) {
+          state.selected = !state.selected;
+          return [...prevState];
+        } else {
+          return [{ id: housingLocationInfo.id, selected: true }, ...prevState];
+        }
+      });
+    }
   }
+
+  locationsToDisplay = computed<HousingLocationInfoViewModel[]>(() => {
+    const viewLocations = this.locationService.getAllLocations().map((hl) => {
+      const selectedInfo = this.selectedIds().find((s) => s.id === hl.id);
+      const selected = this.mode() === 'normal' ? false : selectedInfo?.selected;
+      return { ...hl, selected };
+    });
+    return viewLocations;
+  });
 
   handleCheckbox(event: Event) {
     console.log('Checkbox is clicked', (event.target as HTMLInputElement).checked);

@@ -11,7 +11,7 @@
     <p>{{ modeString() }}</p>
   </section>
   <section class="results">
-    @for (housingLocation of locationService.getAllLocations(); track housingLocation.id) {
+    @for (housingLocation of locationsToDisplay(); track housingLocation.id) {
       <app-housing-location
         [location]="housingLocation"
         (onLocationClick)="handleLocationClick($event)"
