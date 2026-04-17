@@ -1,15 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousingLocationInfo } from '../../models/housing-location-info';
 import { LocationService } from '../../services/location-service';
 import { HousingLocationInfoViewModel } from '../../models/housing-location-info';
-
-type SelectedState = {
-  id: number;
-  selected: boolean;
-};
 
 @Component({
   selector: 'app-home',
@@ -24,13 +19,11 @@ export class Home {
 
   mode = signal<'normal' | 'edit'>('normal');
 
-  selectedIds = signal<SelectedState[]>([]);
-
   modeString = computed(() =>
     this.mode() === 'edit' ? 'Select items' : 'Click on a card to see details',
   );
 
-  handleLocationClick(housingLocationInfo: HousingLocationInfo) {
+  handleLocationClick(housingLocationInfo: HousingLocationInfoViewModel) {
     console.log(`Home:${housingLocationInfo.name} is clicked`);
 
     // If we are in normal mode, we want to
@@ -38,27 +31,31 @@ export class Home {
     // details screen. (Dynamic navigation)
     if (this.mode() === 'normal') {
       this.router.navigate(['details', housingLocationInfo.id]);
-      this.selectedIds.set([]);
-    } else {
-      this.selectedIds.update((prevState) => {
-        const state = prevState.find((s) => s.id === housingLocationInfo.id);
-        if (state) {
-          state.selected = !state.selected;
-          return [...prevState];
-        } else {
-          return [{ id: housingLocationInfo.id, selected: true }, ...prevState];
-        }
+      // Go over each view model, and set the selected flag to false
+      const viewModels = this.locationsToDisplay().map((vm) => {
+        const newVm = { ...vm };
+        newVm.selected = false;
+        return newVm;
       });
+      this.locationsToDisplay.set(viewModels);
+    } else {
+      const viewModels = this.locationsToDisplay().slice();
+      let selectedViewModel = viewModels.find((vm) => vm.id === housingLocationInfo.id);
+      if (selectedViewModel) {
+        selectedViewModel.selected = !selectedViewModel.selected;
+      }
+      this.locationsToDisplay.set(viewModels);
     }
   }
 
-  locationsToDisplay = computed<HousingLocationInfoViewModel[]>(() => {
-    const viewLocations = this.locationService.getAllLocations().map((hl) => {
-      const selectedInfo = this.selectedIds().find((s) => s.id === hl.id);
-      const selected = this.mode() === 'normal' ? false : selectedInfo?.selected;
-      return { ...hl, selected };
-    });
-    return viewLocations;
+  locationsToDisplay = linkedSignal<HousingLocationInfoViewModel[]>(() => {
+    if (this.mode() === 'normal') {
+      const viewLocations = this.locationService.getAllLocations().map((hl) => {
+        return { ...hl, selected: false };
+      });
+      return viewLocations;
+    } else {
+    }
   });
 
   handleCheckbox(event: Event) {
