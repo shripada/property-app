@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { HousingLocation } from '../housing-location/housing-location';
@@ -49,13 +49,10 @@ export class Home {
   }
 
   locationsToDisplay = linkedSignal<HousingLocationInfoViewModel[]>(() => {
-    if (this.mode() === 'normal') {
-      const viewLocations = this.locationService.getAllLocations().map((hl) => {
-        return { ...hl, selected: false };
-      });
-      return viewLocations;
-    } else {
-    }
+    const viewLocations = this.locationService.getAllLocations().map((hl) => {
+      return { ...hl, selected: false };
+    });
+    return viewLocations;
   });
 
   handleCheckbox(event: Event) {
@@ -64,5 +61,15 @@ export class Home {
     this.mode.update((prev) => (prev === 'normal' ? 'edit' : 'normal'));
     // BAD
     //this.mode.set(this.mode() === 'normal'?'edit':'normal')
+
+    if (this.mode() === 'normal') {
+      // Go over each view model, and set the selected flag to false
+      const viewModels = this.locationsToDisplay().map((vm) => {
+        const newVm = { ...vm };
+        newVm.selected = false;
+        return newVm;
+      });
+      this.locationsToDisplay.set(viewModels);
+    }
   }
 }
