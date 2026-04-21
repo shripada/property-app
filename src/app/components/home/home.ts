@@ -23,6 +23,13 @@ export class Home {
     this.mode() === 'edit' ? 'Select items' : 'Click on a card to see details',
   );
 
+  locationsToDisplay = linkedSignal<HousingLocationInfoViewModel[]>(() => {
+    const viewLocations = this.locationService.getAllLocations().map((hl) => {
+      return { ...hl, selected: false };
+    });
+    return viewLocations;
+  });
+
   handleLocationClick(housingLocationInfo: HousingLocationInfoViewModel) {
     console.log(`Home:${housingLocationInfo.name} is clicked`);
 
@@ -47,13 +54,6 @@ export class Home {
       this.locationsToDisplay.set(viewModels);
     }
   }
-
-  locationsToDisplay = linkedSignal<HousingLocationInfoViewModel[]>(() => {
-    const viewLocations = this.locationService.getAllLocations().map((hl) => {
-      return { ...hl, selected: false };
-    });
-    return viewLocations;
-  });
 
   handleCheckbox(event: Event) {
     console.log('Checkbox is clicked', (event.target as HTMLInputElement).checked);
