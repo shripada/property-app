@@ -14,6 +14,14 @@
       } @else {
         Disabled
       }
+
+      <button (click)="toggleNotifications()" class="override-btn">
+        @if (notificationsEnabled()) {
+          Disable
+        } @else {
+          Enable
+        }
+      </button>
     </div>
     <div class="message">
       <strong>Message:</strong>

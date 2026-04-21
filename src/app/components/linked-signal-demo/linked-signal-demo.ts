@@ -1,5 +1,5 @@
 // TODO: Import computed from @angular/core
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, linkedSignal, signal } from '@angular/core';
 
 @Component({
   selector: 'app-linked-signal-demo',
@@ -11,7 +11,7 @@ export class LinkedSignalDemo {
   userStatus = signal<'online' | 'away' | 'offline'>('offline');
 
   // TODO: Create notificationsEnabled computed signal that returns true when status is 'online'
-  notificationsEnabled = computed(() => {
+  notificationsEnabled = linkedSignal(() => {
     return this.userStatus() === 'online';
   });
 
@@ -63,5 +63,10 @@ export class LinkedSignalDemo {
         this.userStatus.set('offline');
         break;
     }
+  }
+
+  toggleNotifications() {
+    // This works with linkedSignal but would error with computed!
+    this.notificationsEnabled.update((prev) => !prev);
   }
 }
