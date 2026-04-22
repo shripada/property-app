@@ -1,5 +1,5 @@
 // TODO: Import computed from @angular/core
-import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, linkedSignal, signal } from '@angular/core';
 
 @Component({
   selector: 'app-linked-signal-demo',
@@ -9,9 +9,53 @@ import { Component, computed, linkedSignal, signal } from '@angular/core';
 })
 export class LinkedSignalDemo {
   userStatus = signal<'online' | 'away' | 'offline'>('offline');
+  // notificationPreference = signal<boolean>(this.userStatus() === 'online');
+  // Linked signal has a live dependency, supplied as a callback. This callback will
+  // use dependent signals to compute the value that it wants. However, it is is also
+  // possible to override this value as linked signal is writable.
+  notificationPreference = linkedSignal<boolean>(() => this.userStatus() === 'online');
+
+  // statusEffect = effect((cleanup) => {
+  //   if (this.userStatus() === 'online') {
+  //     this.notificationPreference.set(true);
+  //   } else {
+  //     this.notificationPreference.set(false);
+  //   }
+  //   // if (this.notificationPreference()) {
+  //   //   console.log('Welocme to infinite loop');
+  //   //   this.notificationPreference.update((prev) => !prev);
+  //   // }
+  //   cleanup(() => {
+  //     // do some cleanup.
+  //   });
+  // });
+
+  // tickEffect = effect((cleanup) => {
+  //   const interval = setInterval(() => {
+  //     console.log('ticking...');
+  //   }, 1000);
+
+  //   cleanup(() => {
+  //     clearInterval(interval);
+  //   });
+  // });
+
+  // constructor() {
+  //   effect(() => {
+  //     if (this.userStatus() === 'online') {
+  //       this.notificationPreference.set(true);
+  //     } else {
+  //       this.notificationPreference.set(false);
+  //     }
+  //     // if (this.notificationPreference()) {
+  //     //   console.log('Welocme to infinite loop');
+  //     //   this.notificationPreference.update((prev) => !prev);
+  //     // }
+  //   });
+  // }
 
   // TODO: Create notificationsEnabled computed signal that returns true when status is 'online'
-  notificationsEnabled = linkedSignal(() => {
+  notificationsEnabled = computed(() => {
     return this.userStatus() === 'online';
   });
 
@@ -40,14 +84,17 @@ export class LinkedSignalDemo {
 
   goOnline() {
     this.userStatus.set('online');
+    //this.notificationPreference.set(true);
   }
 
   goAway() {
     this.userStatus.set('away');
+    //this.notificationPreference.set(false);
   }
 
   goOffline() {
     this.userStatus.set('offline');
+    //this.notificationPreference.set(false);
   }
 
   toggleStatus() {
@@ -55,9 +102,11 @@ export class LinkedSignalDemo {
     switch (current) {
       case 'offline':
         this.userStatus.set('online');
+
         break;
       case 'online':
         this.userStatus.set('away');
+
         break;
       case 'away':
         this.userStatus.set('offline');
@@ -67,6 +116,7 @@ export class LinkedSignalDemo {
 
   toggleNotifications() {
     // This works with linkedSignal but would error with computed!
-    this.notificationsEnabled.update((prev) => !prev);
+    // this.notificationsEnabled.update((prev) => !prev);
+    this.notificationPreference.update((prev) => !prev);
   }
 }

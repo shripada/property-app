@@ -9,14 +9,14 @@
     <div class="notifications">
       <strong>Notifications:</strong>
       <!-- TODO: Replace 'Loading...' with @if block using notificationsEnabled() -->
-      @if (notificationsEnabled()) {
+      @if (notificationPreference()) {
         Enabled
       } @else {
         Disabled
       }
 
       <button (click)="toggleNotifications()" class="override-btn">
-        @if (notificationsEnabled()) {
+        @if (notificationPreference()) {
           Disable
         } @else {
           Enable
