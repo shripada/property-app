@@ -1,0 +1,11 @@
+<div class="container">
+  <select>
+    @for (shippingOption of shippingOptions(); track $index) {
+      <option>{{ shippingOption }}</option>
+    }
+  </select>
+
+  <input type="text" [value]="userSelectedShippingOption()" (change)="handleUserInput($event)" />
+
+  <button (click)="changeShippingOptions()">Change Shipping options</button>
+</div>

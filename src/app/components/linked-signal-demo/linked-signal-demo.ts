@@ -1,9 +1,10 @@
 // TODO: Import computed from @angular/core
-import { Component, computed, effect, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, linkedSignal, signal, untracked } from '@angular/core';
+import { ShippingSelection } from '@components/shipping-selection/shipping-selection';
 
 @Component({
   selector: 'app-linked-signal-demo',
-  imports: [],
+  imports: [ShippingSelection],
   templateUrl: './linked-signal-demo.html',
   styleUrl: './linked-signal-demo.css',
 })
@@ -13,22 +14,22 @@ export class LinkedSignalDemo {
   // Linked signal has a live dependency, supplied as a callback. This callback will
   // use dependent signals to compute the value that it wants. However, it is is also
   // possible to override this value as linked signal is writable.
-  notificationPreference = linkedSignal<boolean>(() => this.userStatus() === 'online');
+  notificationPreference = signal<boolean>(this.userStatus() === 'online');
 
-  // statusEffect = effect((cleanup) => {
-  //   if (this.userStatus() === 'online') {
-  //     this.notificationPreference.set(true);
-  //   } else {
-  //     this.notificationPreference.set(false);
-  //   }
-  //   // if (this.notificationPreference()) {
-  //   //   console.log('Welocme to infinite loop');
-  //   //   this.notificationPreference.update((prev) => !prev);
-  //   // }
-  //   cleanup(() => {
-  //     // do some cleanup.
-  //   });
-  // });
+  statusEffect = effect((cleanup) => {
+    if (this.userStatus() === 'online') {
+      this.notificationPreference.set(true);
+    } else {
+      this.notificationPreference.set(false);
+    }
+    // if (this.notificationPreference()) {
+    //   console.log('Welocme to infinite loop');
+    //   this.notificationPreference.update((prev) => !prev);
+    // }
+    cleanup(() => {
+      // do some cleanup.
+    });
+  });
 
   // tickEffect = effect((cleanup) => {
   //   const interval = setInterval(() => {
