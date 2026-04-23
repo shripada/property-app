@@ -3,3 +3,15 @@ header.brand-name {
   padding-bottom: 12px;
   margin-bottom: 16px;
 }
+
+.nav-bar {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  padding: 10px;
+  gap: 20px;
+}
+
+.nav-bar > a {
+  text-decoration: none;
+}

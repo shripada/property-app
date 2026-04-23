@@ -1,8 +1,12 @@
 <main>
   <header class="brand-name">
-    <a routerLink="/">
-      <img class="brand-logo" src="/public/logo.svg" alt="logo" aria-hidden="true" />
-    </a>
+    <nav class="nav-bar">
+      <a routerLink="/">
+        <img class="brand-logo" src="/public/logo.svg" alt="logo" aria-hidden="true" />
+      </a>
+      <a routerLink="/linked-signal"> Signals Demo </a>
+      <a routerLink="/forms"> Forms </a>
+    </nav>
   </header>
   <section class="content">
     <router-outlet />

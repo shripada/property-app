@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { LocationService } from '../../services/location-service';
 import { HousingLocationInfo } from '../../models/housing-location-info';
@@ -14,24 +14,23 @@ export class LocationDetails {
   // from window location
   // For that angular can provide us the activated route
   // object, and from it we can get the dynamic param from the url
-  route: ActivatedRoute = inject(ActivatedRoute);
-  housingLocationId = -1;
+  // route: ActivatedRoute = inject(ActivatedRoute);
+  //housingLocationId = -1;
+
+  id = input.required<string>(); // name of url param must match the input signal's name for the router to
+  // parse the param from browser's location and supply it as an input.
 
   locationService: LocationService = inject(LocationService);
   location: HousingLocationInfo | undefined;
 
   constructor() {
-    this.housingLocationId = Number(this.route.snapshot.params['id']);
-    console.log('The id of the location: ', this.housingLocationId);
-
-    this.location = this.locationService.getLocationForId(this.housingLocationId);
-
     LocationDetails.count += 1;
     console.log(`There are ${LocationDetails.count} instances of Details`);
   }
 
   ngOnInit() {
     console.log('All inputs are ready, component is yet to render');
+    this.location = this.locationService.getLocationForId(Number(this.id()));
   }
 
   ngAfterViewInit() {
