@@ -1,4 +1,4 @@
-import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { HousingLocationInfo } from '../models/housing-location-info';
 
 export const BASE_URL = new InjectionToken<string>('base url', {
@@ -123,11 +123,21 @@ export class LocationService {
     },
   ];
 
+  locations = signal<HousingLocationInfo[]>(this.housingLocationList);
+
   getAllLocations() {
-    return this.housingLocationList;
+    return this.locations.asReadonly();
   }
 
   getLocationForId(id: number): HousingLocationInfo | undefined {
-    return this.housingLocationList.find((location) => location.id === id);
+    return this.locations().find((location) => location.id === id);
+  }
+
+  addLocation(location: HousingLocationInfo) {
+    const currentLocations = [...this.locations()];
+    location.id = currentLocations.length;
+    currentLocations.push(location);
+
+    this.locations.set(currentLocations);
   }
 }

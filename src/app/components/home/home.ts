@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousingLocationInfo } from '../../models/housing-location-info';
-import { LocationService } from '../../services/location-service';
+import { BASE_URL, LocationService } from '../../services/location-service';
 import { HousingLocationInfoViewModel } from '../../models/housing-location-info';
 
 @Component({
@@ -16,6 +16,7 @@ import { HousingLocationInfoViewModel } from '../../models/housing-location-info
 export class Home {
   locationService: LocationService = inject(LocationService);
   router = inject(Router);
+  baseUrl = inject(BASE_URL);
 
   mode = signal<'normal' | 'edit'>('normal');
 
@@ -23,11 +24,31 @@ export class Home {
     this.mode() === 'edit' ? 'Select items' : 'Click on a card to see details',
   );
 
-  locationsToDisplay = linkedSignal<HousingLocationInfoViewModel[]>(() => {
-    const viewLocations = this.locationService.getAllLocations().map((hl) => {
-      return { ...hl, selected: false };
-    });
-    return viewLocations;
+  // locationsToDisplay = linkedSignal<HousingLocationInfoViewModel[]>(() => {
+  //   const locationsSignal = this.locationService.getAllLocations();
+  //   const viewLocations = locationsSignal().map((hl) => {
+  //     return { ...hl, selected: false };
+  //   });
+  //   return viewLocations;
+  // });
+
+  // We should derive the value of locationsToDisply by accounting the current values
+  // of 'selected' attributes too.
+  locationsToDisplay = linkedSignal<HousingLocationInfo[], HousingLocationInfoViewModel[]>({
+    source: this.locationService.getAllLocations(),
+    computation: (newDependencyHouseLocationInfoArray, prevValue) => {
+      const prevLocationViewModels = (prevValue?.value as HousingLocationInfoViewModel[]) ?? [];
+      const viewLocationModels = newDependencyHouseLocationInfoArray.map((hl) => {
+        // Check if this location is already in selected state.
+        // We can figure that out by finding the model in the prev location models, and use that model's selected value, and set it to the new model we are creating.
+        const matchedModel = prevLocationViewModels.find(
+          (prevLocation) => prevLocation.id === hl.id,
+        );
+
+        return { ...hl, selected: matchedModel?.selected };
+      });
+      return viewLocationModels;
+    },
   });
 
   handleLocationClick(housingLocationInfo: HousingLocationInfoViewModel) {
@@ -46,11 +67,21 @@ export class Home {
       });
       this.locationsToDisplay.set(viewModels);
     } else {
-      const viewModels = this.locationsToDisplay().slice();
-      let selectedViewModel = viewModels.find((vm) => vm.id === housingLocationInfo.id);
-      if (selectedViewModel) {
-        selectedViewModel.selected = !selectedViewModel.selected;
-      }
+      // const viewModels = this.locationsToDisplay().slice(); // [...this.locationsToDisplay()]
+      // let selectedViewModel = viewModels.find((vm) => vm.id === housingLocationInfo.id);
+      // if (selectedViewModel) {
+      //   selectedViewModel.selected = !selectedViewModel.selected;
+      // }
+
+      const viewModels = this.locationsToDisplay().map((vm) => {
+        if (vm.id === housingLocationInfo.id) {
+          const newVM = { ...vm };
+          newVM.selected = !newVM.selected;
+          return newVM;
+        }
+        return vm;
+      });
+
       this.locationsToDisplay.set(viewModels);
     }
   }
@@ -71,5 +102,19 @@ export class Home {
       });
       this.locationsToDisplay.set(viewModels);
     }
+  }
+
+  handleAddLocation() {
+    const aLocation = {
+      id: 0,
+      name: 'A new cottage',
+      city: 'Mangalore',
+      state: 'IL',
+      photo: `${this.baseUrl}/bernard-hermant-CLKGGwIBTaY-unsplash.jpg`,
+      availableUnits: 4,
+      wifi: true,
+      laundry: true,
+    };
+    this.locationService.addLocation(aLocation);
   }
 }

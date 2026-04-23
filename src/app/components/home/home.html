@@ -9,6 +9,7 @@
       <input type="checkbox" (change)="handleCheckbox($event)" />
     </label>
     <p>{{ modeString() }}</p>
+    <button (click)="handleAddLocation()">+</button>
   </section>
   <section class="results">
     @for (housingLocation of locationsToDisplay(); track housingLocation.id) {
