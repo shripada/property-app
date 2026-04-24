@@ -30,6 +30,8 @@ export class LocationForm {
   document = inject(DOCUMENT);
   shouldShowPanel = signal(false);
 
+  id = this.currentRoute.snapshot.queryParamMap.get('id');
+
   readonly panelRef = viewChild.required<ElementRef<HTMLElement>>('panel');
   readonly nameInputRef = viewChild.required<ElementRef<HTMLInputElement>>('locationName');
 
@@ -49,6 +51,24 @@ export class LocationForm {
   readonly controls = this.locationForm.controls;
 
   ngOnInit() {
+    console.log('edit id from query param:', this.id);
+
+    // Set the location form content from the details from location
+    if (this.id) {
+      const location = this.locationService.getLocationForId(Number(this.id));
+      if (location) {
+        this.locationForm.setValue({
+          name: location.name,
+          city: location.city,
+          state: location.state,
+          availableUnits: location.availableUnits,
+          photo: location.photo,
+          wifi: location.wifi,
+          laundry: location.laundry,
+        });
+      }
+    }
+
     this.showPanel();
   }
 
@@ -90,16 +110,29 @@ export class LocationForm {
 
     const formValue = this.locationForm.getRawValue();
 
-    this.locationService.addLocation({
-      id: 0,
-      name: formValue.name.trim(),
-      city: formValue.city.trim(),
-      state: formValue.state.trim().toUpperCase(),
-      availableUnits: formValue.availableUnits,
-      photo: formValue.photo.trim() || `${this.baseUrl}/bernard-hermant-CLKGGwIBTaY-unsplash.jpg`,
-      wifi: formValue.wifi,
-      laundry: formValue.laundry,
-    });
+    if (!this.id) {
+      this.locationService.addLocation({
+        id: 0,
+        name: formValue.name.trim(),
+        city: formValue.city.trim(),
+        state: formValue.state.trim().toUpperCase(),
+        availableUnits: formValue.availableUnits,
+        photo: formValue.photo.trim() || `${this.baseUrl}/bernard-hermant-CLKGGwIBTaY-unsplash.jpg`,
+        wifi: formValue.wifi,
+        laundry: formValue.laundry,
+      });
+    } else {
+      this.locationService.updateLocation({
+        id: Number(this.id),
+        name: formValue.name.trim(),
+        city: formValue.city.trim(),
+        state: formValue.state.trim().toUpperCase(),
+        availableUnits: formValue.availableUnits,
+        photo: formValue.photo.trim() || `${this.baseUrl}/bernard-hermant-CLKGGwIBTaY-unsplash.jpg`,
+        wifi: formValue.wifi,
+        laundry: formValue.laundry,
+      });
+    }
 
     this.locationForm.reset({
       name: '',

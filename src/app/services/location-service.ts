@@ -140,4 +140,14 @@ export class LocationService {
 
     this.locations.set(currentLocations);
   }
+
+  updateLocation(updatedLocation: Partial<HousingLocationInfo>) {
+    const currentLocations = [...this.locations()];
+    const index = currentLocations.findIndex((location) => location.id === updatedLocation.id);
+    if (index !== -1) {
+      const prevLocation = currentLocations[index];
+      currentLocations[index] = { ...prevLocation, ...updatedLocation };
+      this.locations.set(currentLocations);
+    }
+  }
 }

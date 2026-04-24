@@ -1,20 +1,24 @@
+@let loc = location();
+
 <article>
+  <div><button (click)="handleEdit()">Edit</button></div>
   <img
     class="listing-photo"
-    [src]="location?.photo"
-    alt="Exterior photo of {{ location?.name }}"
+    [src]="loc?.photo"
+    alt="Exterior photo of {{ loc?.name }}"
     crossorigin
   />
   <section class="listing-description">
-    <h2 class="listing-heading">{{ location?.name }}</h2>
-    <p class="listing-location">{{ location?.city }}, {{ location?.state }}</p>
+    <h2 class="listing-heading">{{ loc?.name }}</h2>
+    <p class="listing-location">{{ loc?.city }}, {{ loc?.state }}</p>
   </section>
   <section class="listing-features">
     <h2 class="section-heading">About this housing location</h2>
     <ul>
-      <li>Units available: {{ location?.availableUnits }}</li>
-      <li>Does this location have wifi: {{ location?.wifi }}</li>
-      <li>Does this location have laundry: {{ location?.laundry }}</li>
+      <li>Units available: {{ loc?.availableUnits }}</li>
+      <li>Does this location have wifi: {{ loc?.wifi }}</li>
+      <li>Does this location have laundry: {{ loc?.laundry }}</li>
     </ul>
   </section>
 </article>
+<router-outlet />
