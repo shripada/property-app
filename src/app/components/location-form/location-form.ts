@@ -1,5 +1,12 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BASE_URL, LocationService } from '../../services/location-service';
@@ -10,6 +17,9 @@ import { BASE_URL, LocationService } from '../../services/location-service';
   templateUrl: './location-form.html',
   styleUrl: './location-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:keydown)': 'handleDocumentKeydown($event)',
+  },
 })
 export class LocationForm {
   currentRoute = inject(ActivatedRoute);
@@ -19,7 +29,12 @@ export class LocationForm {
   baseUrl = inject(BASE_URL);
   document = inject(DOCUMENT);
   shouldShowPanel = signal(false);
+
+  readonly panelRef = viewChild.required<ElementRef<HTMLElement>>('panel');
+  readonly nameInputRef = viewChild.required<ElementRef<HTMLInputElement>>('locationName');
+
   private previousBodyOverflow = '';
+  private previousActiveElement: HTMLElement | null = null;
 
   readonly locationForm = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
@@ -37,19 +52,34 @@ export class LocationForm {
     this.showPanel();
   }
 
+  ngAfterViewInit() {
+    this.previousActiveElement = this.getActiveHtmlElement();
+    this.focusInitialElement();
+  }
+
   showPanel() {
     this.shouldShowPanel.set(true);
     this.lockBodyScroll();
   }
 
+  requestClose() {
+    if (!this.canClosePanel()) {
+      return;
+    }
+
+    this.hidePanel();
+  }
+
   hidePanel() {
     this.shouldShowPanel.set(false);
     this.unlockBodyScroll();
+    this.restorePreviousFocus();
     this.router.navigate(['../'], { relativeTo: this.currentRoute });
   }
 
   ngOnDestroy() {
     this.unlockBodyScroll();
+    this.restorePreviousFocus();
   }
 
   onSubmit() {
@@ -83,6 +113,43 @@ export class LocationForm {
     this.hidePanel();
   }
 
+  handleDocumentKeydown(event: KeyboardEvent) {
+    if (!this.shouldShowPanel() || event.key !== 'Escape') {
+      return;
+    }
+
+    event.preventDefault();
+    this.requestClose();
+  }
+
+  handlePanelKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const focusableElements = this.getFocusableElements();
+    if (focusableElements.length === 0) {
+      event.preventDefault();
+      this.panelRef().nativeElement.focus();
+      return;
+    }
+
+    const activeElement = this.getActiveHtmlElement();
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (event.shiftKey && activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+      return;
+    }
+
+    if (!event.shiftKey && activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
+  }
+
   private lockBodyScroll() {
     this.previousBodyOverflow = this.document.body.style.overflow;
     this.document.body.style.overflow = 'hidden';
@@ -90,5 +157,36 @@ export class LocationForm {
 
   private unlockBodyScroll() {
     this.document.body.style.overflow = this.previousBodyOverflow;
+  }
+
+  private canClosePanel() {
+    if (!this.locationForm.dirty) {
+      return true;
+    }
+
+    return this.document.defaultView?.confirm('Discard your unsaved changes?') ?? true;
+  }
+
+  private focusInitialElement() {
+    this.nameInputRef().nativeElement.focus();
+  }
+
+  private restorePreviousFocus() {
+    if (this.previousActiveElement?.isConnected) {
+      this.previousActiveElement.focus();
+    }
+  }
+
+  private getFocusableElements() {
+    return Array.from(
+      this.panelRef().nativeElement.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => !element.hasAttribute('hidden'));
+  }
+
+  private getActiveHtmlElement() {
+    const activeElement = this.document.activeElement;
+    return activeElement instanceof HTMLElement ? activeElement : null;
   }
 }

@@ -1,16 +1,26 @@
 <div class="overlay" [class.hide-overlay]="!shouldShowPanel()">
-  <div class="panel" [class.show-panel]="shouldShowPanel()">
+  <div
+    #panel
+    class="panel"
+    [class.show-panel]="shouldShowPanel()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="location-form-title"
+    tabindex="-1"
+    (keydown)="handlePanelKeydown($event)"
+  >
     <section class="header">
-      <button type="button" (click)="hidePanel()" aria-label="Close add location form">
+      <button type="button" (click)="requestClose()" aria-label="Close add location form">
         Close
       </button>
     </section>
 
     <form class="location-form" [formGroup]="locationForm" (ngSubmit)="onSubmit()">
-      <h2>Add a location</h2>
+      <h2 id="location-form-title">Add a location</h2>
 
       <label for="location-name"
-        >Property name: <input id="location-name" type="text" formControlName="name" />
+        >Property name:
+        <input id="location-name" #locationName type="text" formControlName="name" />
         @if (controls.name.touched && controls.name.invalid) {
           <p class="error">Enter a property name with at least 3 characters.</p>
         }
@@ -53,7 +63,7 @@
       </label>
 
       <div class="actions">
-        <button type="button" class="secondary" (click)="hidePanel()">Cancel</button>
+        <button type="button" class="secondary" (click)="requestClose()">Cancel</button>
         <button type="submit">Save location</button>
       </div>
     </form>
