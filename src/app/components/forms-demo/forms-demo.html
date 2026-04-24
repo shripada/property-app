@@ -10,9 +10,17 @@
 <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
   <label for="first-name">First Name: </label>
   <!-- <input id="first-name" type="text" [formControl]="profileForm.controls.firstName" /> -->
+  @let firstName = profileForm.controls.firstName;
+
   <input id="first-name" type="text" formControlName="firstName" />
+  @if (firstName.touched && !firstName.valid) {
+    <p class="error">You must enter a proper name which atleast 6 chars in legnth</p>
+  }
   <label for="last-name">Last Name: </label>
   <input id="last-name" type="text" formControlName="lastName" />
+
+  <label for="email">Email: </label>
+  <input id="email" type="text" formControlName="email" />
 
   <div formGroupName="address">
     <h2>Address</h2>
@@ -25,6 +33,8 @@
     <label for="zip">Zip Code: </label>
     <input id="zip" type="text" formControlName="zip" />
   </div>
+
+  <p>Form Status: {{ profileForm.status }}</p>
 
   <button type="submit" [disabled]="!profileForm.valid">Submit</button>
 

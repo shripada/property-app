@@ -1,5 +1,5 @@
 import { Component, computed, inject, linkedSignal, signal, WritableSignal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 
 import { HousingLocation } from '../housing-location/housing-location';
 import { HousingLocationInfo } from '../../models/housing-location-info';
@@ -8,7 +8,7 @@ import { HousingLocationInfoViewModel } from '../../models/housing-location-info
 
 @Component({
   selector: 'app-home',
-  imports: [HousingLocation],
+  imports: [HousingLocation, RouterOutlet],
   templateUrl: './home.html',
   styleUrl: './home.css',
   //providers: [LocationService],
@@ -18,6 +18,7 @@ export class Home {
   router = inject(Router);
   baseUrl = inject(BASE_URL);
 
+  activatedRoute = inject(ActivatedRoute);
   mode = signal<'normal' | 'edit'>('normal');
 
   modeString = computed(() =>
@@ -105,16 +106,17 @@ export class Home {
   }
 
   handleAddLocation() {
-    const aLocation = {
-      id: 0,
-      name: 'A new cottage',
-      city: 'Mangalore',
-      state: 'IL',
-      photo: `${this.baseUrl}/bernard-hermant-CLKGGwIBTaY-unsplash.jpg`,
-      availableUnits: 4,
-      wifi: true,
-      laundry: true,
-    };
-    this.locationService.addLocation(aLocation);
+    // const aLocation = {
+    //   id: 0,
+    //   name: 'A new cottage',
+    //   city: 'Mangalore',
+    //   state: 'IL',
+    //   photo: `${this.baseUrl}/bernard-hermant-CLKGGwIBTaY-unsplash.jpg`,
+    //   availableUnits: 4,
+    //   wifi: true,
+    //   laundry: true,
+    // };
+    // this.locationService.addLocation(aLocation);
+    this.router.navigate(['edit'], { relativeTo: this.activatedRoute });
   }
 }

@@ -5,3 +5,8 @@ form {
   gap: 10px;
   width: 200px;
 }
+
+.error {
+  margin: 0;
+  color: red;
+}
