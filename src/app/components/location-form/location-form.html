@@ -1,3 +1,61 @@
-<div class="overlay">
-  <div class="panel" [class.show-panel]="shouldShowPanel()"></div>
+<div class="overlay" [class.hide-overlay]="!shouldShowPanel()">
+  <div class="panel" [class.show-panel]="shouldShowPanel()">
+    <section class="header">
+      <button type="button" (click)="hidePanel()" aria-label="Close add location form">
+        Close
+      </button>
+    </section>
+
+    <form class="location-form" [formGroup]="locationForm" (ngSubmit)="onSubmit()">
+      <h2>Add a location</h2>
+
+      <label for="location-name"
+        >Property name: <input id="location-name" type="text" formControlName="name" />
+        @if (controls.name.touched && controls.name.invalid) {
+          <p class="error">Enter a property name with at least 3 characters.</p>
+        }
+      </label>
+
+      <label for="location-city"
+        >City:<input id="location-city" type="text" formControlName="city" />
+        @if (controls.city.touched && controls.city.invalid) {
+          <p class="error">Enter the city for this property.</p>
+        }
+      </label>
+
+      <label for="location-state"
+        >State:<input id="location-state" type="text" maxlength="2" formControlName="state" />
+        @if (controls.state.touched && controls.state.invalid) {
+          <p class="error">Enter a 2-letter state code.</p>
+        }
+      </label>
+
+      <label for="location-units"
+        >Available units:
+        <input id="location-units" type="number" min="0" formControlName="availableUnits" />
+        @if (controls.availableUnits.touched && controls.availableUnits.invalid) {
+          <p class="error">Available units must be zero or greater.</p>
+        }
+      </label>
+
+      <label for="location-photo"
+        >Photo URL: <input id="location-photo" type="text" formControlName="photo"
+      /></label>
+
+      <label class="checkbox-row" for="location-wifi">
+        <input id="location-wifi" type="checkbox" formControlName="wifi" />
+        Wifi available
+      </label>
+
+      <label class="checkbox-row" for="location-laundry">
+        <input id="location-laundry" type="checkbox" formControlName="laundry" />
+        Laundry available
+      </label>
+
+      <div class="actions">
+        <button type="button" class="secondary" (click)="hidePanel()">Cancel</button>
+        <button type="submit">Save location</button>
+      </div>
+    </form>
+  </div>
 </div>
