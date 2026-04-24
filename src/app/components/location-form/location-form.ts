@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -16,7 +17,9 @@ export class LocationForm {
   formBuilder = inject(FormBuilder);
   locationService = inject(LocationService);
   baseUrl = inject(BASE_URL);
+  document = inject(DOCUMENT);
   shouldShowPanel = signal(false);
+  private previousBodyOverflow = '';
 
   readonly locationForm = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
@@ -36,11 +39,17 @@ export class LocationForm {
 
   showPanel() {
     this.shouldShowPanel.set(true);
+    this.lockBodyScroll();
   }
 
   hidePanel() {
     this.shouldShowPanel.set(false);
+    this.unlockBodyScroll();
     this.router.navigate(['../'], { relativeTo: this.currentRoute });
+  }
+
+  ngOnDestroy() {
+    this.unlockBodyScroll();
   }
 
   onSubmit() {
@@ -72,5 +81,14 @@ export class LocationForm {
       laundry: false,
     });
     this.hidePanel();
+  }
+
+  private lockBodyScroll() {
+    this.previousBodyOverflow = this.document.body.style.overflow;
+    this.document.body.style.overflow = 'hidden';
+  }
+
+  private unlockBodyScroll() {
+    this.document.body.style.overflow = this.previousBodyOverflow;
   }
 }

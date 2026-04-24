@@ -20,6 +20,12 @@
   transition: transform 0.3s ease;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.panel::-webkit-scrollbar {
+  display: none;
 }
 
 .show-panel {
@@ -45,6 +51,7 @@ button {
   display: grid;
   gap: 10px;
   padding: 0 1rem 1.25rem;
+  box-sizing: border-box;
 }
 
 h2 {
@@ -55,6 +62,9 @@ h2 {
 input[type='text'],
 input[type='number'] {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0.55rem 0.7rem;
   border: 1px solid #b8a79a;
   border-radius: 8px;
@@ -95,4 +105,5 @@ input[type='number'] {
 label {
   display: grid;
   gap: 6px;
+  min-width: 0;
 }

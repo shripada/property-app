@@ -9,10 +9,12 @@ describe('LocationForm', () => {
   let fixture: ComponentFixture<LocationForm>;
   let navigationCalls: Array<[string[], { relativeTo: ActivatedRoute }]>;
   let addedLocations: Parameters<LocationService['addLocation']>[];
+  let originalBodyOverflow: string;
 
   beforeEach(async () => {
     navigationCalls = [];
     addedLocations = [];
+    originalBodyOverflow = document.body.style.overflow;
 
     const router = {
       navigate: (commands: string[], extras: { relativeTo: ActivatedRoute }) => {
@@ -43,8 +45,13 @@ describe('LocationForm', () => {
     await fixture.whenStable();
   });
 
+  afterEach(() => {
+    document.body.style.overflow = originalBodyOverflow;
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(document.body.style.overflow).toBe('hidden');
   });
 
   it('adds a location and closes the panel on submit', () => {
@@ -72,6 +79,7 @@ describe('LocationForm', () => {
     });
     expect(navigationCalls[0]).toEqual([['../'], { relativeTo: component.currentRoute }]);
     expect(component.shouldShowPanel()).toBeFalsy();
+    expect(document.body.style.overflow).toBe(originalBodyOverflow);
   });
 
   it('does not submit an invalid form', () => {
@@ -88,5 +96,11 @@ describe('LocationForm', () => {
     component.onSubmit();
 
     expect(addedLocations).toHaveLength(0);
+  });
+
+  it('restores page scrolling when destroyed', () => {
+    fixture.destroy();
+
+    expect(document.body.style.overflow).toBe(originalBodyOverflow);
   });
 });
