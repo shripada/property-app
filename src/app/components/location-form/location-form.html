@@ -16,7 +16,7 @@
     </section>
 
     <form class="location-form" [formGroup]="locationForm" (ngSubmit)="onSubmit()">
-      <h2 id="location-form-title">Add a location</h2>
+      <h2 id="location-form-title">{{ id !== null ? 'Edit location' : 'Add a location' }}</h2>
 
       <label for="location-name"
         >Property name:

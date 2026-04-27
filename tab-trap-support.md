@@ -371,5 +371,3 @@ These patterns are small, but together they make the panel much more usable:
 - the page behind the dialog does not scroll
 - Escape behaves like a proper close action
 - unsaved data is protected before dismissing the form
-
-If you want, the next refinement would be to add one more section covering overlay clicks and another section covering edit mode with route query parameters.

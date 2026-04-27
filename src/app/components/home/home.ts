@@ -1,4 +1,12 @@
-import { Component, computed, inject, linkedSignal, signal, WritableSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+  WritableSignal,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
 
 import { HousingLocation } from '../housing-location/housing-location';
@@ -11,6 +19,7 @@ import { HousingLocationInfoViewModel } from '../../models/housing-location-info
   imports: [HousingLocation, RouterOutlet],
   templateUrl: './home.html',
   styleUrl: './home.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   //providers: [LocationService],
 })
 export class Home {

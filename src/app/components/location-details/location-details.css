@@ -1,0 +1,10 @@
+button {
+  padding: 5px 10px;
+  border: solid 1px var(--primary-color);
+  background: var(--primary-color);
+  color: white;
+  border-radius: 3px;
+  position: fixed;
+  top: 30px;
+  right: 20px;
+}
